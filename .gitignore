@@ -1,0 +1,19 @@
+# Datasets (too large for GitHub — see README for download link)
+Fake.csv
+True.csv
+*.csv
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+env/
+.ipynb_checkpoints/
+
+# Environment
+.env
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Fake News Detector</title>
+<style>
+  body {
+    font-family: -apple-system, Segoe UI, Roboto, sans-serif;
+    max-width: 640px;
+    margin: 60px auto;
+    padding: 0 20px;
+    color: #1a1a1a;
+    background: #fafafa;
+  }
+  h1 { font-size: 24px; margin-bottom: 4px; }
+  p.subtitle { color: #666; margin-top: 0; margin-bottom: 28px; }
+  label { display: block; font-weight: 600; margin-top: 16px; margin-bottom: 6px; font-size: 14px; }
+  input, textarea {
+    width: 100%;
+    padding: 10px;
+    font-size: 14px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    box-sizing: border-box;
+    font-family: inherit;
+  }
+  textarea { min-height: 140px; resize: vertical; }
+  button {
+    margin-top: 20px;
+    padding: 10px 24px;
+    background: #1a1a1a;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  button:hover { background: #333; }
+  button:disabled { background: #999; cursor: default; }
+  #result {
+    margin-top: 24px;
+    padding: 16px;
+    border-radius: 8px;
+    display: none;
+    font-size: 15px;
+  }
+  #result.real { background: #e6f4ea; border: 1px solid #a8d5b5; }
+  #result.fake { background: #fce8e6; border: 1px solid #e6a8a3; }
+  #result b { font-size: 18px; }
+</style>
+</head>
+<body>
+
+<h1>📰 Fake News Detector</h1>
+<p class="subtitle">Paste an article title and body text, then check whether the model thinks it's real or fake.</p>
+
+<label for="title">Title</label>
+<input id="title" type="text" placeholder="e.g. Scientists discover new planet">
+
+<label for="text">Article text</label>
+<textarea id="text" placeholder="Paste the article body here..."></textarea>
+
+<button id="submitBtn" onclick="predict()">Check Article</button>
+
+<div id="result"></div>
+
+<script>
+async function predict() {
+  const title = document.getElementById('title').value;
+  const text = document.getElementById('text').value;
+  const resultBox = document.getElementById('result');
+  const btn = document.getElementById('submitBtn');
+
+  if (!text.trim()) {
+    alert("Please paste some article text first.");
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "Checking...";
+  resultBox.style.display = "none";
+
+  try {
+    const response = await fetch('/predict', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title, text })
+    });
+    const data = await response.json();
+
+    resultBox.className = data.prediction === "Real" ? "real" : "fake";
+    resultBox.style.display = "block";
+    resultBox.innerHTML = `Prediction: <b>${data.prediction}</b><br>Confidence: ${(data.confidence * 100).toFixed(1)}%`;
+  } catch (err) {
+    resultBox.className = "fake";
+    resultBox.style.display = "block";
+    resultBox.innerHTML = "Something went wrong. Is the server still running?";
+  }
+
+  btn.disabled = false;
+  btn.textContent = "Check Article";
+}
+</script>
+
+</body>
+</html>
